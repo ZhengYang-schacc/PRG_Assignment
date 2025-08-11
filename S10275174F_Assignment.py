@@ -13,6 +13,7 @@
 # --------------------------------------------------------------
 from random import randint
 
+# Define game structure
 player = {}
 game_map = []
 fog = []
@@ -27,6 +28,7 @@ minerals = ['copper', 'silver', 'gold']
 mineral_names = {'C': 'copper', 'S': 'silver', 'G': 'gold'}
 pickaxe_price = [50, 150]
 
+# Random selling price for each ore
 prices = {}
 prices['copper'] = (1, 3)
 prices['silver'] = (5, 8)
@@ -60,15 +62,15 @@ def load_map(filename, map_struct):
 # This function clears the fog of war at the 3x3 square around the player
 def clear_fog(fog, player):
     px, py = player['x'], player['y']
-    for dy in range(-1, 2):  # -1, 0, 1
+    for dy in range(-1, 2):  
         for dx in range(-1, 2):
             x = px + dx
             y = py + dy
             if 0 <= y < len(fog) and 0 <= x < len(fog[y]):
-                fog[y][x] = '.'  # revealed
+                fog[y][x] = '.'  
 
+# Initialize map
 def initialize_game(game_map, fog, player):
-    # initialize map
     load_map("level1.txt", game_map)
 
     # Initialize fog with '?'
@@ -76,8 +78,6 @@ def initialize_game(game_map, fog, player):
     for _ in range(MAP_HEIGHT):
         fog.append(['?' for _ in range(MAP_WIDTH)])
     
-    # TODO: initialize player
-    #   You will probably add other entries into the player dictionary
     player['x'] = 0
     player['y'] = 0
     player['copper'] = 0
@@ -93,12 +93,13 @@ def initialize_game(game_map, fog, player):
 
     clear_fog(fog, player)
     
-# This function draws the entire map, covered by the fof
+# This function draws the entire map, covered by the fog
 def draw_map(game_map, fog, player):
     height = len(game_map)
     width = max(len(row) for row in game_map) if game_map else 0
     print("+" + "-" * (width * 2) + "+")
 
+    # Showing the revealed areas
     for y in range(height):
         row_str = "|"
         for x in range(width):
@@ -219,18 +220,19 @@ def load_game(game_map, fog, player):
             else:
                 player[key] = value
 
+# Show options in main menu
 def show_main_menu():
     print()
     print("--- Main Menu ----")
     print("(N)ew game")
     print("(L)oad saved game")
-#    print("(H)igh scores")
+    print("(H)igh scores")
     print("(Q)uit")
     print("------------------")
 
+# Show options in town
 def show_town_menu():
     print()
-    # TODO: Show Day
     print("----- Sundrop Town -----")
     print("(B)uy stuff")
     print("See Player (I)nformation")
@@ -240,6 +242,7 @@ def show_town_menu():
     print("(Q)uit to main menu")
     print("------------------------")
 
+# Sell ore at random price
 def sell_ore(player):
     total_earned = 0
 
@@ -256,7 +259,8 @@ def sell_ore(player):
 
     if total_earned > 0:
         print(f"Total earned: {total_earned} GP")
-    
+
+# Enable player spend GP on certain things    
 def show_shop(player):
     while True:
         next_capacity = player['backpack_limit'] + 2
@@ -315,9 +319,9 @@ print("How quickly can you get the 500 GP you need to retire")
 print("  and live happily ever after?")
 print("-----------------------------------------------------------")
 
+# Main game loop, controlled by game_state
 while True:
     if game_state == 'main':
-# while game_state == 'main':
         show_main_menu()
         choice = input("Your choice? ").strip().upper()
 
@@ -343,13 +347,9 @@ while True:
 
         else:
             print("Invalid choice. Please enter N, L, or Q.")
+
+# Town game loop           
     elif game_state == 'town':
-
-# --- Town Menu ---
-# while True:
-#     if game_state != 'town':
-#         break  # Exit the town loop if state has changed
-
         if player.get("just_arrived", True):
             sell_ore(player)
         player["just_arrived"] = False
@@ -381,11 +381,9 @@ while True:
             game_state = 'main'
         else:
             print("Invalid choice. Please enter one of the options.")
-    elif game_state == 'mine':
-# while True:
-    # if game_state != 'mine':
-        # break  # Exit the mine loop if state has changed
 
+# Mine game loop           
+    elif game_state == 'mine':
         print("-" * 51)
         print(f"{'DAY ' + str(player['day'] + 1):^51}")
         print("-" * 51)
@@ -433,7 +431,7 @@ while True:
             print("Invalid action.")
             continue
 
-        # Movement
+        # Make sure movement is within boundaries
         new_x = player['x'] + dx
         new_y = player['y'] + dy
 
